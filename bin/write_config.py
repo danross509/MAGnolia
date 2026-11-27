@@ -102,7 +102,6 @@ if args.short_paired == 'true' :
 
 if int(args.ont_count) > 0 :
     text = text.replace("nanopore_reads = false", "nanopore_reads = true")
-    text = text.replace("skip_contig_polishing = true", "skip_contig_polishing = false")
 
 if int(args.pacbio_count) > 0 :
     text = text.replace("pacbio_reads = false", "pacbio_reads = true")

@@ -3,11 +3,10 @@
 
 ## Installation
 
-MAGnolia requires a conda environment with Nextflow installed (written in v25.10.4):
+MAGnolia requires a conda environment with Nextflow installed (written in v25.10.4, modified for v26.10.6):
 
 ```
 conda create -n magnolia bioconda::nextflow
-
 conda activate magnolia
 ```
 
@@ -15,16 +14,20 @@ MAGnolia is installed by cloning the github repository:
 ```
 git clone https://github.com/danross509/MAGnolia.git
 ```
-## Databases
-When first installing MAGnolia on a new server, please ensure you open the database configuration file `./MAGnolia/configs/databases.config` and identify any relevant databases currently installed on the server, to avoid installing duplicates. This file will serve as the default database configuration for all analyses using this installation of MAGnnolia; however, alternate database configuration files may be specified in your nextflow.config file. 
 
-MAGnolia will download any databases required for the analysis, based on the settings in the main configuration file, that are not properly specified in the database configuration. Upon downloading a database, MAGolia will update the databases.config file.
+## Databases
+When first installing MAGnolia on a server, please ensure you check the database configuration file `./MAGnolia/configs/databases.config` and specify the path for any of the relevant databases that are already installed on the server. This will be the default database configuration file for all analyses using this installation of MAGnolia. 
+
+When you run `./MAGnolia/main.nf` (see Running MAGnolia: Main pipeline below), it will first verify that all databases required for the current analysis are installed, according to the primary configuration file (see Running MAGnolia: Setup below). Any databases required for the current analysis that are not identified in the database configuration file will be automatically installed, and MAGolia will update the database configuration file accordingly. For example, CheckM2 is installed on your server and you have indicated it in your database configuration file, but CheckM is not. When CheckM2 is selected for bin evaluation, MAGnolia will validate the specified CheckM2 installation before beginning the main pipeline. If you instead decide to use CheckM, MAGnolia will begin by installing the database and update the configuration file.
+
+To facilitate multiple users on the same server, we recommend installing a single copy of MAGnolia in a common folder. Avoiding the need for each user to modify their own database configuration file. However, an alternate database configuration file may always be specified in your current nextflow.config file using the database_config parameter on line 20.
 
 ## Running MAGnolia
 MAGnolia uses the launch directory as the default. We recommend creating a new directory for each dataset (see tutorial.md)
 
-It is designed to be run using two commands, where `$PATH` is the path to the cloned repository, and `$path` identifies the path to the directory containing each input type:
+It is designed to be run using two commands, where `$PATH` is the path to the cloned MAGnolia repository, and `$path` is the path to the directory containing each input type:
 
+### Setup
 ``` 
 nextflow run $PATH/MAGnolia/setup.nf [--illumina $path] [--nanopore $path] [--pacbio $path] [--corrected] [--coassembly] [--cobinning] [--use_gpu]
 
@@ -53,10 +56,11 @@ sampleID    sequencer   paired_end  corrected   assembly_group  bin_group  reads
 
 -`nextflow.config`: a detailed configuration sheet (in json format), to be reviewed and modified if necessary before running the main script :
 
+### Main pipeline
 ```
 nextflow run $PATH/MAGnolia/main.nf [-resume]
 ```
-Which will by default run Quality Control, Assembly, Binning, Classification, and Annotation on all samples unless otherwise modified in nextflow.config
+MAGnolia will by default run Quality Control, Assembly, Binning, Classification, and Annotation on all samples unless otherwise modified in nextflow.config
 
 ### Configuration options
 We recommend reviewing the following parameters found in your nextflow.config file, and modifying them where necessary:
@@ -64,7 +68,8 @@ We recommend reviewing the following parameters found in your nextflow.config fi
     -maxMem                 # The maximum RAM available for MAGnolia
     -maxCores               # The maximum number of cores
     -use_gpu                # Is there a GPU available?
-    -host_genome            # Ifentify a host genome you would like to filter out
+    -gpu_rtx_50             # A Blackwell RTX 50 series requires specific PyTorch versions to be installed
+    -host_genome            # Identify a host genome you would like to filter out
     -min_completeness       # Minimum completeness of final bins, to be used by multiple programs
     -max_contamination      # Maximum contamination of final bins
     -drep_sa                # Secondary ANI (%) for dereplication

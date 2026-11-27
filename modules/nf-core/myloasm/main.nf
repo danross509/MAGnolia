@@ -11,13 +11,13 @@ process MYLOASM {
     tuple val(meta), path(reads), val(use_hifi)     // Added 'use_hifi' DRoss 10-20-26
 
     output:
-    tuple val(meta), path("${prefix}"), emit: results
-    tuple val(meta), path("${prefix}/${prefix}.assembly_primary.fa.gz"), emit: contigs
-    tuple val(meta), path("${prefix}/${prefix}.final_contig_graph.gfa.gz"), emit: gfa
-    tuple val(meta), path("${prefix}/alternate_assemblies/${prefix}.assembly_alternate.fa.gz"), emit: contigs_alt
-    tuple val(meta), path("${prefix}/alternate_assemblies/${prefix}.duplicated_contigs.fa.gz"), emit: contigs_dup
-    tuple val(meta), path("${prefix}/3-mapping/${prefix}.map_to_unitigs.paf.gz"), emit: mapping
-    tuple val(meta), path("${prefix}/*.log"), emit: log
+    tuple val(meta), path("${output_folder}"), emit: results
+    tuple val(meta), path("${output_folder}/${prefix}.assembly_primary.fa"), emit: contigs
+    tuple val(meta), path("${output_folder}/${prefix}.final_contig_graph.gfa.gz"), emit: gfa
+    tuple val(meta), path("${output_folder}/alternate_assemblies/${prefix}.assembly_alternate.fa.gz"), emit: contigs_alt
+    tuple val(meta), path("${output_folder}/alternate_assemblies/${prefix}.duplicated_contigs.fa.gz"), emit: contigs_dup
+    tuple val(meta), path("${output_folder}/3-mapping/${prefix}.map_to_unitigs.paf.gz"), emit: mapping
+    tuple val(meta), path("${output_folder}/*.log"), emit: log
     tuple val("${task.process}"), val('myloasm'), eval("myloasm --version | sed 's/.* //'"), emit: versions_myloasm, topic: versions
 
     when:
@@ -46,7 +46,9 @@ process MYLOASM {
         dirname=\$(dirname "\${file}")
         basename=\$(basename "\${file}")
         mv "\$file" "\${dirname}/${prefix}.\${basename}"
-        gzip \${dirname}/${prefix}.\${basename}
+        if [ "\${basename}" != "assembly_primary.fa" ]; then
+            gzip \${dirname}/${prefix}.\${basename}
+        fi
     done
 
     mv ${output_folder}/mylotools-report ./
@@ -60,7 +62,7 @@ process MYLOASM {
 
     mkdir -p ${prefix}/alternate_assemblies
     mkdir -p ${prefix}/3-mapping
-    echo "" | gzip > ${prefix}/${prefix}.assembly_primary.fa.gz
+    echo "" | gzip > ${prefix}/${prefix}.assembly_primary.fa
     echo "" | gzip > ${prefix}/${prefix}.final_contig_graph.gfa.gz
     echo "" | gzip > ${prefix}/alternate_assemblies/${prefix}.assembly_alternate.fa.gz
     echo "" | gzip > ${prefix}/alternate_assemblies/${prefix}.duplicated_contigs.fa.gz
