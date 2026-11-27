@@ -8,3 +8,4 @@ dependencies:
   - bioconda::bakta=1.11.4
   - bioconda::diamond=2.1.18
   - bioconda::pyhmmer=0.11.4
+  - conda-forge::six
