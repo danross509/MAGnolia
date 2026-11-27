@@ -5,7 +5,7 @@ process MODIFY_CHECKM_FOR_DREP {
     label 'process_single'
 
     container ""
-    conda "conda-forge::pandas"
+    conda "${moduleDir}/environment.yml"
 
     input:
         tuple val(meta), path(bin_evaluation)
