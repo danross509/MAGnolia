@@ -1,11 +1,13 @@
+// Copyright (c) the nf-core community under an open-source MIT license.
+// See https://github.com/nf-core/modules for full license, file patching instructions and upstream contributing.
+
 process VAMB_BIN {
     tag "${meta.id}-${meta.assembler}"
     label 'process_high'
+    label 'process_gpu'
 
-    conda "${moduleDir}/environment.yml"
-    container "${ workflow.containerEngine == 'singularity' && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/vamb:5.0.4--pyhdfd78af_0':
-        'biocontainers/vamb:5.0.4--pyhdfd78af_0' }"
+    conda params.use_gpu ? "${moduleDir}/environment_gpu.yml" : "${moduleDir}/environment.yml"
+    container ""
 
     input:
     tuple val(meta), path(assembly), path(abundance_tsv), path(bams, stageAs: "bams/*"), path(taxonomy)
@@ -35,6 +37,7 @@ process VAMB_BIN {
     def mode    = taxonomy ? "taxvamb" : "default"
     depth_input = abundance_tsv ? "--abundance_tsv ${abundance_tsv}" : "--bamdir bams/"
     tax_input   = taxonomy ? "--taxonomy ${taxonomy}" : ""
+    def device  = params.use_gpu ? '--cuda' : ''
 
     """
     vamb bin \\
@@ -44,9 +47,8 @@ process VAMB_BIN {
         --fasta ${assembly} \\
         ${depth_input} \\
         ${tax_input} \\
-        -e 5 -q 2 3 \\
+        ${device} \\
         -m ${min_contig_length} \\
-        --minfasta 1000 \\
         ${args}
 
     #find ${prefix}/bins -name "*.fna" -exec gzip {} \\;
