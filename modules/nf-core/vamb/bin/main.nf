@@ -38,6 +38,7 @@ process VAMB_BIN {
     depth_input = abundance_tsv ? "--abundance_tsv ${abundance_tsv}" : "--bamdir bams/"
     tax_input   = taxonomy ? "--taxonomy ${taxonomy}" : ""
     def device  = params.use_gpu ? '--cuda' : ''
+    def bin_length = params.min_genome_length
 
     """
     vamb bin \\
@@ -49,6 +50,7 @@ process VAMB_BIN {
         ${tax_input} \\
         ${device} \\
         -m ${min_contig_length} \\
+        --minfasta ${bin_length} \\
         ${args}
 
     #find ${prefix}/bins -name "*.fna" -exec gzip {} \\;
