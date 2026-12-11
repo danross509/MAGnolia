@@ -76,11 +76,20 @@ workflow READ_CONTIG_TAXONOMY {
         )
     }
 
-    if ( stage == "contigs" && !params.skip_binning && !params.skip_vamb && !params.skip_taxvamb) {
-        TAXCONVERTER ( KRAKEN2.out.output )
+    if ( stage == "contigs" ) { 
+        // Convert Kraken2 output for VAMB
+        if (!params.skip_binning && !params.skip_vamb && !params.skip_taxvamb) {
+            TAXCONVERTER ( KRAKEN2.out.output )
 
-        tax_4_vamb = tax_4_vamb.mix ( TAXCONVERTER.out.converted )
-    } 
+            tax_4_vamb = tax_4_vamb.mix ( TAXCONVERTER.out.converted )
+        } else {
+            // If contig taxonomy will not be used for VAMB, create a channel with empty placeholders
+            tax_4_vamb = tax_4_vamb.mix ( KRAKEN2.out.output )
+                .map { meta, _krak2 ->
+                    [ meta, [] ]
+                }
+        }
+    }
 
     emit:
     tax_4_vamb

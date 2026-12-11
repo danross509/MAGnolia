@@ -241,17 +241,24 @@ workflow BINNING_PREPARATION {
             !meta.cobinning
         }
 
-    TAXVAMB_CONCATENATE_TAXONOMY (
-        taxonomy_cobinning
-    )
+    // If taxonomy files were not generated, or will not be used for TaxVAMB, the contig taxonomy channel is empty
+    if ( !params.skip_contig_taxonomy && !params.skip_vamb && !params.skip_taxvamb) {
+        TAXVAMB_CONCATENATE_TAXONOMY (
+            taxonomy_cobinning
+        )
 
-    RENAME_SOLO_TAXONOMY (
-        taxonomy_solo
-    )
+        RENAME_SOLO_TAXONOMY (
+            taxonomy_solo
+        )
 
-    // Recombine taxonomies into single channel to pass through the next steps
-    taxonomy_recombined = TAXVAMB_CONCATENATE_TAXONOMY.out.concatenated_tax.mix ( RENAME_SOLO_TAXONOMY.out.concatenated_tax )
-    
+        // Recombine taxonomies into single channel to pass through the next steps
+        taxonomy_recombined = TAXVAMB_CONCATENATE_TAXONOMY.out.concatenated_tax.mix ( RENAME_SOLO_TAXONOMY.out.concatenated_tax )
+    } else {
+        // Pass an empty placeholder for taxonomy 
+        taxonomy_recombined = grouped_tax
+    }
+
+
     ch_grouped_mappings = channel.empty()
     ch_grouped_mappings = ch_grouped_mappings.mix ( MINIMAP2_ASSEMBLY_ALIGNMENT.out.mappings )
         .groupTuple(by: 0)
