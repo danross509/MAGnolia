@@ -4,7 +4,7 @@ process DASTOOL_FASTATOCONTIG2BIN {
     tag "${meta.id}-${meta.assembler}-${meta.binner}"
     label 'process_single'
 
-    conda "bioconda::das_tool=1.1.6"
+    conda "bioconda::das_tool=1.1.7"
     container "${ workflow.containerEngine == 'singularity' && !task.ext.singularity_pull_docker_container ?
         'https://depot.galaxyproject.org/singularity/das_tool:1.1.6--r42hdfd78af_0' :
         'biocontainers/das_tool:1.1.6--r42hdfd78af_0' }"

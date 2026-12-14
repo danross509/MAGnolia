@@ -8,3 +8,4 @@ dependencies:
   - pytorch::pytorch=1.10.2
   - pytorch::pytorch-cuda=12.4
   - bioconda::seqkit=2.10.1
+  - conda-forge::mkl=2024.0.0

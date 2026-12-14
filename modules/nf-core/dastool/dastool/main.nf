@@ -4,10 +4,8 @@ process DASTOOL_DASTOOL {
     tag "${meta.id}-${meta.assembler}"
     label 'process_medium'
 
-    conda "bioconda::das_tool=1.1.6"
-    container "${ workflow.containerEngine == 'singularity' && !task.ext.singularity_pull_docker_container ?
-        'https://depot.galaxyproject.org/singularity/das_tool:1.1.6--r42hdfd78af_0' :
-        'biocontainers/das_tool:1.1.6--r42hdfd78af_0' }"
+    conda "bioconda::das_tool=1.1.7 conda-forge::r-base>=4.3 conda-forge::r-data.table"
+    container ""
 
     input:
     tuple val(meta), path(contigs), path(bins)
@@ -45,6 +43,10 @@ process DASTOOL_DASTOOL {
     def proteins_pred = proteins ? "-p $clean_proteins" : ""
 
     """
+    export R_LIBS_USER="/dev/null"
+    export R_ENVIRON_USER="/dev/null"
+    export R_PROFILE_USER="/dev/null"
+    
     $decompress_proteins
     $decompress_contigs
 
